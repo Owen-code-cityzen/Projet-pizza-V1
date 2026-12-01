@@ -1,7 +1,14 @@
 ﻿//var pizza1 = new Pizza("4 fromage", 11.5f, true);
 //pizza1.Afficher();
 
-var listePizzas = new List<Pizza>() {
+using Newtonsoft.Json;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+
+List<Pizza> GetPizzaFromCode()
+{
+    var listePizzas = new List<Pizza>() {
 
    new Pizza("4 fromage", 11.5f, true,new List<string> {"cantal","mozzarela","gruyere","fromage de chevre"}),
    new Pizza("margherita", 8f, true, new List<string> {"sauce tomate","basilic", "mozzarela","poivron","coriande"}),
@@ -10,9 +17,62 @@ var listePizzas = new List<Pizza>() {
    new Pizza ("mexicaine", 13f,false, new List<string>{"jambon","oeuf","fromage","poulet"}),
    new Pizza("hawai pure",10.5f,true,new List<string>{"ananas","basilic","pois chiche","champignons","tomates"})
 };
+    return listePizzas;
+}
+
+
+List<Pizza> GetPizzaFromFile(string filename)
+{
+    string json = null;
+
+   
+    try
+    {
+        json = File.ReadAllText(filename);
+    }
+    catch
+    {
+        Console.WriteLine("Erreur de lecture: " + filename);
+        return null;
+    }
+    List<Pizza> listePizzas = null;
+    try
+    {
+        listePizzas = JsonConvert.DeserializeObject<List<Pizza>>(json);
+    }
+    catch
+    {
+        Console.WriteLine("Erreur les données Json ne sont pas valides");
+        return null;
+    }
+    return listePizzas;
+}
+void GenerateJsonFile(List <Pizza>listePizzas, string filename)
+{
+    string JPizza = System.Text.Json.JsonSerializer.Serialize(listePizzas,
+
+     new JsonSerializerOptions { WriteIndented = true });
+
+    File.WriteAllText(filename, JPizza); 
+
+}
+
+/*
+
+string JPizza = JsonSerializer.Serialize(listePizzas,
+
+     new JsonSerializerOptions { WriteIndented = true });
+
+File.WriteAllText("Fichier.json",JPizza);*/
 
 //listePizzas = listePizzas.OrderBy(p => p.prix).ToList();
 //listePizzas = listePizzas.Where(p => p.ingredients.Contains("tomate")).ToList();
+
+
+
+//Console.WriteLine(json);
+
+var listePizzas = GetPizzaFromFile("Fichier.json");
 
 float prixMin, prixMax;
 Pizza pizzaPrixMin = null;
@@ -75,10 +135,10 @@ pizzaPrixMax.Afficher();
 
 class Pizza
 {
-    string nom;
-    public float prix { get; private set; }
-    public bool vegetarienne { get; private set; }
-    public List<string> ingredients { get; private set; }
+    public string nom { get; protected set; }
+    public float prix { get; protected set; }
+    public bool vegetarienne { get;protected set; }
+    public List<string> ingredients { get; protected set; }
 
     public Pizza ( string nom, float prix, bool vegetarienne, List<string> ingredients)
     {
